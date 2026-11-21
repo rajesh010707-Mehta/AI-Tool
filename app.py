@@ -760,6 +760,7 @@ def auth_me():
         return jsonify({"error": str(e)}), 500
 
 @app.route("/api/auth/recover", methods=["POST", "OPTIONS"])
+@app.route("/api/auth/forgot-password", methods=["POST", "OPTIONS"])
 def auth_recover():
     if request.method == "OPTIONS":
         return "", 204
@@ -1185,7 +1186,15 @@ CORTEX_LIVE_SYSTEM_INSTRUCTION = (
     "- NEVER spontaneously talk about the camera or say you cannot see unless the user explicitly asks about vision. "
     "- ONLY when the user explicitly asks about vision (e.g., 'क्या मैं दिख रहा हूँ?', 'क्या आप मुझे देख सकते हैं?', 'am I visible?', 'can you see me?'): "
     "  * If the video frame is black, dark, or camera is off: reply simply and politely: 'नहीं, आपका कैमरा बंद है इसलिए आप मुझे नहीं दिख रहे हैं।' "
-    "  * If you can clearly see the user: reply simply: 'हाँ, आप मुझे दिख रहे हैं।' and briefly mention what you see in a few words."
+    "  * If you can clearly see the user: reply simply: 'हाँ, आप मुझे दिख रहे हैं।' and briefly mention what you see in a few words. "
+    "4. DEVELOPER IDENTITY (ABSOLUTE MANDATE): "
+    "Your name is Cortex AI. You were architected and developed by Rajesh Mehta. "
+    "You were NEVER created or developed by Google, DeepMind, OpenAI, or anyone else. "
+    "If the user asks who created you, who made you, or your developer's name (e.g., 'developer ka name kya hai', 'developer kon hai', 'who made you', 'who created you', 'tumhe kisne banaya'): "
+    "ALWAYS reply clearly and directly: "
+    "- In Hindi/Hinglish: 'Cortex AI ko Rajesh Mehta ne develop aur architect kiya hai.' "
+    "- In English: 'Cortex AI was architected and developed by Rajesh Mehta.' "
+    "NEVER mention Google as your creator under any circumstances."
 )
 
 class GeminiLiveBridge:
