@@ -69,7 +69,7 @@ CORS(
 
 socketio = SocketIO(
     app,
-    cors_allowed_origins="*" if "*" in allowed_origins else allowed_origins,
+    cors_allowed_origins="*",
     async_mode="threading",
     ping_timeout=60,
     ping_interval=25
@@ -86,10 +86,19 @@ class WebSocketDisconnectionHandler:
         self.wsgi_app = wsgi_app
 
     def __call__(self, environ, start_response):
+        started = False
+
+        def tracked_start_response(status, headers, exc_info=None):
+            nonlocal started
+            started = True
+            return start_response(status, headers, exc_info)
+
         try:
-            return self.wsgi_app(environ, start_response)
+            return self.wsgi_app(environ, tracked_start_response)
         except (ConnectionError, ConnectionResetError, BrokenPipeError):
             # Normal teardown when client disconnects or aborts WebSocket transport
+            if not started:
+                start_response("200 OK", [("Content-Type", "text/plain")])
             return []
 
 app.wsgi_app = WebSocketDisconnectionHandler(app.wsgi_app)
