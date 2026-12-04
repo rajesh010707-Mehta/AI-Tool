@@ -785,16 +785,14 @@ def auth_recover():
 
     try:
         redirect_to = get_frontend_redirect_url()
-        url = f"{SUPABASE_URL.rstrip('/')}/auth/v1/recover"
+        url = f"{SUPABASE_URL.rstrip('/')}/auth/v1/recover?redirect_to={redirect_to}"
         headers = {
             "apikey": SUPABASE_SERVICE_KEY,
             "Content-Type": "application/json"
         }
         res = requests.post(url, headers=headers, json={
             "email": email,
-            "options": {
-                "email_redirect_to": redirect_to
-            }
+            "redirect_to": redirect_to
         }, timeout=10)
         data = res.json() if res.content else {}
 
@@ -850,9 +848,23 @@ def auth_update_password():
         data = res.json() if res.content else {}
 
         if res.status_code == 200:
+            user_email = (data.get("email") or "").strip().lower()
+            user_meta = data.get("user_metadata", {})
+            if user_email == ADMIN_EMAIL:
+                user_name = "Rajesh Mehta"
+            elif user_email == FATHER_EMAIL:
+                user_name = "Mr. Banwari lal Sharma"
+            else:
+                user_name = user_meta.get("full_name") or user_meta.get("name") or (user_email.split("@")[0] if user_email else "User")
             return jsonify({
                 "status": "success",
-                "message": "Password updated successfully. You can now sign in with your new password."
+                "message": "Password updated successfully.",
+                "user": {
+                    "id": data.get("id"),
+                    "email": data.get("email"),
+                    "name": user_name,
+                    "email_confirmed": bool(data.get("email_confirmed_at", True))
+                }
             }), 200
 
         raw_err = data.get("msg") or data.get("error_description") or "Failed to update password."
